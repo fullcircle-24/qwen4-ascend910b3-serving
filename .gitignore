@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.log
+*.csv
+*.jsonl
+*.out
+router/bin/
+.DS_Store

@@ -1,0 +1,38 @@
+# Reference manifest for humans. Runtime inputs are CLI flags and compilation_v13.json.
+hardware:
+  accelerator: Ascend 910B3
+  replicas:
+    - {devices: "0,1", port: 18001}
+    - {devices: "2,3", port: 18002}
+
+model:
+  name: Qwen4-35B-A3B
+  quantization: W4A8
+  max_model_len: 1048576
+  speculative_decoding: {method: mtp, num_speculative_tokens: 2}
+
+engine:
+  tensor_parallel_size: 2
+  enable_expert_parallel: true
+  gpu_memory_utilization: 0.90
+  max_num_seqs: 48
+  max_num_batched_tokens: 9344
+  long_prefill_token_threshold: 4608
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  prefix_cache_retention_interval: 64512
+  compilation_config_file: compilation_v13.json
+
+router:
+  listen: "127.0.0.1:8000"
+  max_slots_per_backend: 48
+  long_context_slot_cap: 36
+  long_context_threshold_tokens_for_token_ids: 32768
+  long_context_threshold_bytes_for_text: 98304
+  max_affinity_inflight_skew: 4
+  prefix_cache_ttl_sec: 1800
+  coalesce:
+    pair_size: 2
+    max_wait_ms: 180
+    min_total_inflight: 8
+    require_dual_warm_prefix: true
