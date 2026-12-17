@@ -10,3 +10,9 @@ venv/
 *.out
 router/bin/
 .DS_Store
+
+# Reviewed synthetic benchmark exports only.
+!benchmarks/data/wave_timings.csv
+!benchmarks/data/injection.csv
+!benchmarks/data/shared_prefix.csv
+!benchmarks/data/topology.csv

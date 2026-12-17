@@ -2,6 +2,8 @@
 
 [English overview](../README.md) · [中文说明](../README_zh.md)
 
+[v1.4 topology and GDN experiments](v1.4_topology_and_gdn.md) · [v1.5 two-card admission experiments](v1.5_sustained_wave_coalescing.md)
+
 The measurements below come from separate experiments on Ascend 910B3 NPUs with 64 GiB HBM each. The serving stack used Qwen4-35B-A3B W4A8, TP2 with expert parallelism inside each replica, and two MTP draft tokens. One gateway distributed requests across two independent replicas. The historical version labels identify configurations in that study. They are separate from repository releases.
 
 ## Engine compatibility

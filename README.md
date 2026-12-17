@@ -1,6 +1,25 @@
-# Qwen4-35B-A3B on four Ascend 910B3 NPUs
+# Qwen4-35B-A3B serving on Ascend 910B3
 
 [中文说明](README_zh.md) · [Architecture and results](docs/architecture_and_results.md) · [QSA metadata experiments](kernels/qsa_metadata/README.md) · [Apache 2.0](LICENSE)
+
+## v1.5 · Grouping warm requests on two NPUs
+
+With 80 clients continuously replacing completed requests, a router change raised synthetic throughput from **308.2 to 497.4 valid responses/min** (+61.4%) and cut P95 from **19.74 to 11.70 s** (−40.7%). Each policy ran for one measured ten-minute window on two independent TP1 replicas. The model and inference engine stayed the same.
+
+![Valid completions per minute and end-to-end P95 for 80 clients on two Ascend NPUs](docs/figures/wave.svg)
+
+At 42 total clients, three fixed-work synthetic profiles yielded **340.9 → 499.8 valid/min** pooled across separate runs. These tests check response structure and request identity. Live throughput and human-graded accuracy remain separate questions.
+
+[Measurement protocol](docs/v1.5_sustained_wave_coalescing.md) · [Go admission gate](router/internal/wave/wave.go) · [Race tests](router/internal/wave/wave_test.go) · [Timing data](benchmarks/data/wave_timings.csv)
+
+```bash
+python3 benchmarks/wave_report.py
+(cd router && go test -race ./...)
+```
+
+The gate is an optional library for routers with verified per-replica token estimates. The HTTP command below keeps the original pairing policy. The [v1.4 study](docs/v1.4_topology_and_gdn.md) compares four layouts, examines a 10.14× difference in opposite-group stalls and separates device-copy tests from CPU ring-buffer replay.
+
+## v1.3 · Four-card reference deployment
 
 A reference implementation for serving a W4A8 mixture-of-experts model on Atlas A2. Two independent vLLM replicas each use two NPUs with tensor and expert parallelism. A Go reverse proxy routes repeated documents back to a warm replica and can dispatch pairs of requests that share a prefix.
 
@@ -10,7 +29,7 @@ OpenAI client ── Go router ───┤
                               └─ replica B   TP2 + EP2   NPU 2,3
 ```
 
-## What we measured
+### What we measured
 
 The experiments used a customized engine and gateway. **These are historical results.** This repository contains the routing algorithm, a launcher, graph settings and synthetic clients. The complete engine patches, model weights, production gateway and evaluation data are outside this release.
 
